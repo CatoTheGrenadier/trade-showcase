@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#f1f5f9"/>
+  <rect x="140" y="45" width="520" height="510" rx="12" fill="#ffffff" stroke="#1e3a8a" stroke-width="6"/>
+  <rect x="160" y="65" width="480" height="470" rx="6" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="160" y="65" width="480" height="90" fill="#1e3a8a"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text x="400" y="106" fill="#ffffff" font-size="26" font-weight="700" letter-spacing="3">CERTIFICATE</text>
+    <text x="400" y="134" fill="#93c5fd" font-size="14" letter-spacing="2">QUALITY MANAGEMENT SYSTEM</text>
+    <text x="400" y="218" fill="#0f172a" font-size="40" font-weight="800">ISO 9001:2015</text>
+    <text x="400" y="264" fill="#475569" font-size="16">This is to certify that the Quality Management System of</text>
+    <text x="400" y="302" fill="#1e3a8a" font-size="22" font-weight="700">ApexPrecision Industrial Co., Ltd.</text>
+    <text x="400" y="340" fill="#64748b" font-size="14">Precision CNC Machining, Hydraulic Manifolds &amp; Industrial Valves</text>
+    <line x1="230" y1="385" x2="570" y2="385" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="400" cy="455" r="46" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/>
+    <text x="400" y="452" fill="#1d4ed8" font-size="14" font-weight="800">VERIFIED</text>
+    <text x="400" y="472" fill="#2563eb" font-size="12" font-weight="600">TÜV AUDIT</text>
+  </g>
+</svg>

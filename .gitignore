@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# local runtime storage (auto-generated on first run)
+/storage/data.json
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# env
+.env*.local
+
+# debug
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

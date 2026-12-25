@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="180" y1="150" x2="620" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="40" y="40" width="720" height="520" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- Manifold Block Isometric -->
+  <polygon points="210,210 510,160 610,225 610,415 310,465 210,400" fill="url(#metal)" stroke="#0f172a" stroke-width="3"/>
+  <polygon points="210,210 510,160 610,225 310,275" fill="#64748b" opacity="0.85"/>
+  <!-- Precision Ports -->
+  <ellipse cx="330" cy="218" rx="28" ry="15" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+  <ellipse cx="445" cy="198" rx="28" ry="15" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+  <ellipse cx="475" cy="245" rx="22" ry="12" fill="#0f172a" stroke="#93c5fd" stroke-width="3"/>
+  <circle cx="385" cy="355" r="34" fill="#0f172a" stroke="#38bdf8" stroke-width="5"/>
+  <circle cx="385" cy="355" r="18" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="515" cy="332" r="34" fill="#0f172a" stroke="#38bdf8" stroke-width="5"/>
+  <circle cx="515" cy="332" r="18" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <!-- Technical Callouts -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="75" y="75" width="160" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="92" y="96" fill="#1d4ed8" font-size="14" font-weight="700">MODEL: AP-HM420</text>
+    <text x="75" y="520" fill="#334155" font-size="18" font-weight="700">420 BAR HYDRAULIC MANIFOLD BLOCK</text>
+    <text x="540" y="520" fill="#64748b" font-size="14">TOLERANCE ±0.005mm</text>
+  </g>
+</svg>

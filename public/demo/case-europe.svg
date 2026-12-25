@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <!-- Global Logistics Arcs -->
+  <circle cx="400" cy="270" r="180" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.5"/>
+  <circle cx="400" cy="270" r="115" stroke="#93c5fd" stroke-width="1.5" opacity="0.45"/>
+  <path d="M160 330 Q 400 110 640 245" stroke="#38bdf8" stroke-width="4" fill="none"/>
+  <path d="M220 200 Q 420 150 610 340" stroke="#60a5fa" stroke-width="3" fill="none" stroke-dasharray="8 6"/>
+  <circle cx="160" cy="330" r="10" fill="#38bdf8"/>
+  <circle cx="640" cy="245" r="10" fill="#fbbf24"/>
+  <circle cx="610" cy="340" r="8" fill="#34d399"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="65" y="435" width="670" height="110" rx="14" fill="#0f172a" opacity="0.82" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="95" y="478" fill="#ffffff" font-size="22" font-weight="700">120,000+ UNITS EXPORTED TO EUROPE</text>
+    <text x="95" y="512" fill="#cbd5e1" font-size="15">5-Year OEM Supply Partnership · Germany &amp; Italy · Defect Rate &lt; 0.08%</text>
+  </g>
+</svg>

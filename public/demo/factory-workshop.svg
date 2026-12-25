@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <!-- Perspective Workshop Floor & Overhead Crane -->
+  <polygon points="0,420 800,420 800,600 0,600" fill="#1e293b"/>
+  <line x1="0" y1="420" x2="800" y2="420" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
+  <rect x="60" y="95" width="680" height="24" rx="4" fill="#f59e0b" opacity="0.9"/>
+  <rect x="360" y="119" width="80" height="32" rx="4" fill="#fbbf24"/>
+  <!-- Assembly Stations -->
+  <rect x="95" y="275" width="175" height="145" rx="8" fill="#334155" stroke="#64748b" stroke-width="2"/>
+  <rect x="120" y="300" width="125" height="55" rx="4" fill="#0ea5e9" opacity="0.25" stroke="#38bdf8"/>
+  <rect x="315" y="275" width="175" height="145" rx="8" fill="#334155" stroke="#64748b" stroke-width="2"/>
+  <rect x="340" y="300" width="125" height="55" rx="4" fill="#0ea5e9" opacity="0.25" stroke="#38bdf8"/>
+  <rect x="535" y="275" width="175" height="145" rx="8" fill="#334155" stroke="#64748b" stroke-width="2"/>
+  <rect x="560" y="300" width="125" height="55" rx="4" fill="#0ea5e9" opacity="0.25" stroke="#38bdf8"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="60" y="500" fill="#ffffff" font-size="24" font-weight="700">18,000 m² LEAN MANUFACTURING BASE</text>
+    <text x="60" y="534" fill="#94a3b8" font-size="16">6S Temperature-Controlled Assembly &amp; Logistics Workshop</text>
+  </g>
+</svg>
