@@ -52,37 +52,37 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0">
           <img
-            src={siteInfo.heroImageUrl || "/demo/hero-factory.svg"}
+            src={siteInfo.heroImageUrl || "/assets/photos/factory-aerial.jpg"}
             alt={companyName}
-            className="h-full w-full object-cover opacity-35"
+            className="h-full w-full object-cover opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/55" />
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-slate-950/88 to-emerald-950/55" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-sky-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-200">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               {tagline}
             </div>
             <h1 className="mt-6 text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15]">
               {heroTitle}
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
               {heroSubtitle}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-500 transition"
               >
                 {t.home.exploreCatalog}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/15 transition"
               >
                 {t.home.requestFactoryQuote}
               </Link>
@@ -90,16 +90,16 @@ export default async function HomePage() {
           </div>
 
           {siteInfo.stats.length > 0 && (
-            <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-slate-800/80 pt-8">
+            <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-emerald-800/60 pt-8">
               {siteInfo.stats.map((stat, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-800 bg-slate-900/70 px-5 py-4 backdrop-blur-sm"
+                  className="rounded-xl border border-emerald-800/50 bg-slate-950/65 px-5 py-4 backdrop-blur-sm"
                 >
-                  <p className="text-2xl sm:text-3xl font-extrabold text-sky-400">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-xs sm:text-sm font-medium text-slate-300">
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-slate-200">
                     {pickText(lang, stat.label, stat.labelZh)}
                   </p>
                 </div>
@@ -113,7 +113,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-blue-600">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
               {t.home.catalogEyebrow}
             </span>
             <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -125,7 +125,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-900"
           >
             {t.home.viewAll} ({products.length})
             <ArrowRight className="h-4 w-4" />
@@ -144,7 +144,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-blue-600">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-700">
                 <Factory className="h-4 w-4" />
                 {t.home.verifiedManufacturer}
               </span>
@@ -159,7 +159,7 @@ export default async function HomePage() {
                 <div className="mt-6 space-y-4">
                   {siteInfo.advantages.map((adv, idx) => (
                     <div key={idx} className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
                         <h3 className="text-sm font-bold text-slate-900">
                           {pickText(lang, adv.title, adv.titleZh)}
@@ -176,9 +176,9 @@ export default async function HomePage() {
               <div className="mt-8">
                 <Link
                   href="/factory"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-900 transition"
                 >
-                  <Award className="h-4 w-4 text-sky-400" />
+                  <Award className="h-4 w-4 text-emerald-300" />
                   {t.home.tourFactory}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -220,20 +220,20 @@ export default async function HomePage() {
 
       {/* Bottom CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-8 sm:p-12 text-white shadow-xl">
+        <div className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 p-8 sm:p-12 text-white shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl sm:text-3xl font-extrabold">
                 {t.home.ctaTitle}
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-300">
+              <p className="mt-3 text-sm sm:text-base text-emerald-100/90">
                 {t.home.ctaDesc}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-blue-500 transition shadow-lg"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 transition shadow-lg"
               >
                 <Mail className="h-4 w-4" />
                 {t.home.sendInquiry}
@@ -243,7 +243,7 @@ export default async function HomePage() {
                   href={`https://wa.me/${cleanWhatsapp}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-white hover:bg-emerald-600 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-white hover:bg-emerald-400 transition"
                 >
                   <MessageCircle className="h-4 w-4" />
                   {t.home.chatWhatsapp}

@@ -38,7 +38,7 @@ export function FloatingInquiry({ siteInfo }: { siteInfo: SiteInfo }) {
         )}
         <button
           onClick={() => setQuoteOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 transition"
+          className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-800 transition"
         >
           <Send className="h-4 w-4" />
           <span>{t.nav.requestQuote}</span>

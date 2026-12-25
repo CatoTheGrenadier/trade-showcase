@@ -27,7 +27,7 @@ export function Footer({ siteInfo }: { siteInfo: SiteInfo }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           <div>
             <div className="flex items-center gap-2.5 text-white">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
                 <Factory className="h-5 w-5" />
               </div>
               <span className="text-lg font-bold">{companyName}</span>
@@ -79,7 +79,7 @@ export function Footer({ siteInfo }: { siteInfo: SiteInfo }) {
             </h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
-                <Mail className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+                <Mail className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
                 <a
                   href={`mailto:${siteInfo.email}`}
                   className="hover:text-white transition break-all"
@@ -88,7 +88,7 @@ export function Footer({ siteInfo }: { siteInfo: SiteInfo }) {
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+                <Phone className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
                 <a
                   href={`tel:${siteInfo.phone}`}
                   className="hover:text-white transition"
@@ -110,7 +110,7 @@ export function Footer({ siteInfo }: { siteInfo: SiteInfo }) {
                 </li>
               )}
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span className="text-slate-400">{address}</span>
               </li>
             </ul>

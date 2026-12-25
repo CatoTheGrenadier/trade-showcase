@@ -4,9 +4,9 @@ import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "锐精工业 | ApexPrecision Industrial",
+  title: "沭阳天青机械设备有限公司 | SHUYANG TIANQING MACHINERY EQUIPMENTS",
   description:
-    "ISO 9001 认证精密工业制造源头工厂 · Factory-direct precision manufacturing & OEM/ODM global export partner.",
+    "专业生产 20L–250L 开口钢桶、食品级锥形钢桶及配套附件 · Professional manufacturer of 20L–250L open head & conical (tapered) steel drums.",
 };
 
 export default async function RootLayout({

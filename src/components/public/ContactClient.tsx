@@ -125,7 +125,7 @@ export function ContactClient({ siteInfo }: { siteInfo: SiteInfo }) {
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
               <div className="flex items-start gap-3 min-w-0">
-                <Mail className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <Mail className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase text-slate-500">
                     {t.contact.email}
@@ -152,7 +152,7 @@ export function ContactClient({ siteInfo }: { siteInfo: SiteInfo }) {
 
             <div className="flex items-start justify-between gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
               <div className="flex items-start gap-3">
-                <Phone className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <Phone className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs font-semibold uppercase text-slate-500">
                     {t.contact.phone}
@@ -202,7 +202,7 @@ export function ContactClient({ siteInfo }: { siteInfo: SiteInfo }) {
             )}
 
             <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <MapPin className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+              <MapPin className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold uppercase text-slate-500">
                   {t.contact.address}
@@ -213,7 +213,7 @@ export function ContactClient({ siteInfo }: { siteInfo: SiteInfo }) {
 
             {workingHours && (
               <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                <Clock className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <Clock className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs font-semibold uppercase text-slate-500">
                     {t.contact.workingHours}
@@ -342,7 +342,7 @@ export function ContactClient({ siteInfo }: { siteInfo: SiteInfo }) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition shadow-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 transition shadow-sm"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

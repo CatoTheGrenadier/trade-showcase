@@ -40,7 +40,7 @@ export function Navbar({ siteInfo }: { siteInfo: SiteInfo }) {
                 className="h-9 w-9 rounded-lg object-contain border border-slate-200 bg-white p-0.5 shrink-0"
               />
             ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-sky-400">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
                 <Factory className="h-5 w-5" />
               </div>
             )}
@@ -66,7 +66,7 @@ export function Navbar({ siteInfo }: { siteInfo: SiteInfo }) {
                   href={item.href}
                   className={`rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap transition ${
                     active
-                      ? "bg-blue-50 text-blue-700"
+                      ? "bg-emerald-50 text-emerald-800"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
@@ -87,7 +87,7 @@ export function Navbar({ siteInfo }: { siteInfo: SiteInfo }) {
             </Link>
             <button
               onClick={() => setQuoteOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition shadow-sm whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 transition shadow-sm whitespace-nowrap"
             >
               <Send className="h-4 w-4" />
               {t.nav.requestQuote}
@@ -124,7 +124,7 @@ export function Navbar({ siteInfo }: { siteInfo: SiteInfo }) {
                   onClick={() => setMobileOpen(false)}
                   className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${
                     active
-                      ? "bg-blue-50 text-blue-700"
+                      ? "bg-emerald-50 text-emerald-800"
                       : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -138,7 +138,7 @@ export function Navbar({ siteInfo }: { siteInfo: SiteInfo }) {
                   setMobileOpen(false);
                   setQuoteOpen(true);
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white"
               >
                 <Send className="h-4 w-4" />
                 {t.nav.requestQuote}
