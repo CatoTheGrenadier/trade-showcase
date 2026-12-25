@@ -6,7 +6,7 @@ export function createSeedData(): DatabaseSchema {
   return {
     siteInfo: {
       companyName: "SHUYANG TIANQING MACHINERY EQUIPMENTS CO., LTD.",
-      companyNameZh: "沭阳天青机械设备有限公司",
+      companyNameZh: "沭阳天庆机械设备有限公司",
       tagline: "20L–250L Steel Drums & Conical (Tapered) Steel Drum Manufacturer",
       taglineZh: "专业 20L–250L 钢桶及食品级锥形钢桶源头制造工厂",
       logoUrl: "",
@@ -22,7 +22,7 @@ export function createSeedData(): DatabaseSchema {
       aboutDescription:
         "SHUYANG TIANQING MACHINERY EQUIPMENTS CO., LTD. is a professional manufacturer engaged in the R&D and production of steel drums and related accessories from 20L to 250L. Equipped with high-pressure cleaning & pickling lines, automatic seaming machines, and gas air-tightness test stations, our drums are exported to Canada, Europe, Southeast Asia, the Middle East, and Africa.",
       aboutDescriptionZh:
-        "沭阳天青机械设备有限公司专业从事 20L–250L 各类钢桶、锥形钢桶及配套附件的研发与生产。工厂配备高压清洗酸洗设备、自动卷封与气密性在线检测产线及多工位气体试漏设备，产品远销加拿大、东南亚、中东、非洲及欧洲等全球市场，深受海内外食品与化工客户信赖。",
+        "沭阳天庆机械设备有限公司专业从事 20L–250L 各类钢桶、锥形钢桶及配套附件的研发与生产。工厂配备高压清洗酸洗设备、自动卷封与气密性在线检测产线及多工位气体试漏设备，产品远销加拿大、东南亚、中东、非洲及欧洲等全球市场，深受海内外食品与化工客户信赖。",
       stats: [
         {
           label: "Steel Drum Capacity Range",
@@ -334,7 +334,7 @@ export function createSeedData(): DatabaseSchema {
         description:
           "Whether you require small 20L–100L specialty drums for high-value chemicals or 200L–250L heavy-duty export drums, Shuyang Tianqing provides end-to-end customization including steel gauge selection, FDA/chemical-resistant coatings, UN-compliant packaging options, and branded exterior silk-screen printing.",
         descriptionZh:
-          "无论您需要 20L–100L 小容量特种化工桶，还是 200L–250L 大容量出口重型桶，沭阳天青均可提供从板厚选型、内涂体系（食品级/耐强酸碱化工涂）、封口钢箍与垫圈匹配，到外漆配色与客户 LOGO 印刷的一站式 OEM/ODM 定制服务。",
+          "无论您需要 20L–100L 小容量特种化工桶，还是 200L–250L 大容量出口重型桶，沭阳天庆均可提供从板厚选型、内涂体系（食品级/耐强酸碱化工涂）、封口钢箍与垫圈匹配，到外漆配色与客户 LOGO 印刷的一站式 OEM/ODM 定制服务。",
         images: [
           "/assets/photos/product-open-head-green.jpg",
           "/assets/photos/product-open-head-interior.jpg",
@@ -384,7 +384,7 @@ export function createSeedData(): DatabaseSchema {
       {
         id: "gal-factory-aerial",
         title: "Shuyang Tianqing Modern Manufacturing Base",
-        titleZh: "沭阳天青现代化钢桶生产基地鸟瞰",
+        titleZh: "沭阳天庆现代化钢桶生产基地鸟瞰",
         category: "factory",
         imageUrl: "/assets/photos/factory-aerial.jpg",
         description:

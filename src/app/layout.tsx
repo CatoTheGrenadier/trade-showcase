@@ -4,7 +4,7 @@ import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "沭阳天青机械设备有限公司 | SHUYANG TIANQING MACHINERY EQUIPMENTS",
+  title: "沭阳天庆机械设备有限公司 | SHUYANG TIANQING MACHINERY EQUIPMENTS",
   description:
     "专业生产 20L–250L 开口钢桶、食品级锥形钢桶及配套附件 · Professional manufacturer of 20L–250L open head & conical (tapered) steel drums.",
 };
