@@ -7,13 +7,19 @@ import {
   SiteInfo,
 } from "@/types";
 
+export type StorageBackendKind =
+  | "netlify-blobs"
+  | "local-disk"
+  | "temp-disk"
+  | "memory";
+
 /**
  * 存储抽象接口：
- * 当前由 local-store.ts 实现（本地 JSON + storage/uploads/）。
- * 未来切换至国内云服务（如腾讯云 CloudBase / 阿里云 OSS）或海外服务（Supabase / Cloudflare R2）时，
- * 只需实现此接口并在 index.ts 替换导出即可，前后台页面无需改动。
+ * - 在 Netlify 云端自动使用 netlify-blobs-store.ts（Netlify Blobs 强一致持久化存储）
+ * - 在本机开发自动使用 local-store.ts（项目目录 storage/data.json + storage/uploads/）
  */
 export interface IDataStore {
+  getStorageBackend(): Promise<StorageBackendKind>;
   getDatabase(): Promise<DatabaseSchema>;
   getSiteInfo(): Promise<SiteInfo>;
   updateSiteInfo(patch: Partial<SiteInfo>): Promise<SiteInfo>;

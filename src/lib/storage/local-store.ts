@@ -11,7 +11,7 @@ import {
   SiteInfo,
 } from "@/types";
 import { createSeedData } from "@/lib/seed";
-import { IDataStore } from "./types";
+import { IDataStore, StorageBackendKind } from "./types";
 
 const IS_SERVERLESS = Boolean(
   process.env.NETLIFY === "true" ||
@@ -144,6 +144,14 @@ function generateId(prefix: string): string {
 }
 
 export class LocalDataStore implements IDataStore {
+  async getStorageBackend(): Promise<StorageBackendKind> {
+    const ctx = await ensureStorageReady();
+    if (ctx.mode === "memory") return "memory";
+    return resolvedStorageDir === PROJECT_STORAGE_DIR
+      ? "local-disk"
+      : "temp-disk";
+  }
+
   async getDatabase(): Promise<DatabaseSchema> {
     return readDb();
   }

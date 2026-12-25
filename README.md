@@ -14,11 +14,8 @@ npm run dev
 - **管理后台**：`http://localhost:3000/admin`
 - **默认管理员密码**：`admin123`（可在 `.env.local` 中修改 `ADMIN_PASSWORD`）
 
-## 本地数据与文件存放位置
+## 数据持久化存储（自动切换）
 
-- `storage/data.json`：自动生成的本地数据文件，保存公司配置、产品列表、工厂相册和客户询盘。
-- `storage/uploads/`：通过后台上传的所有产品图、工厂图、Logo 和 PDF 规格书。
-
-## 后续迁移至国内/海外云端说明
-
-所有数据读写与文件上传均已抽象至 `src/lib/storage/types.ts`（`IDataStore` 接口），当前默认实现为 `src/lib/storage/local-store.ts`。后续切换至腾讯云 CloudBase、阿里云 OSS + 轻量服务器、PocketBase 或 Supabase 时，只需替换该实现文件即可，前后台页面无需改动。
+- **部署在 Netlify 时**：自动使用 **Netlify Blobs**（强一致性 `strong` 模式，无需额外数据库或第三方账号），后台上传的图片/PDF、新增修改的产品、公司设置和买家询盘都会永久保存在云端。
+- **本机开发时**：自动使用本地 `storage/data.json` 与 `storage/uploads/`，支持完全离线调试。
+- 所有存储逻辑均抽象于 `src/lib/storage/types.ts`（`IDataStore` 接口）。

@@ -11,8 +11,10 @@ import {
   Mail,
   Clock,
   RefreshCw,
+  Database,
 } from "lucide-react";
 import { Inquiry, InquiryStatus } from "@/types";
+import { StorageBackendKind } from "@/lib/storage/types";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { getAdminDict } from "@/lib/i18n/dictionaries";
 
@@ -29,15 +31,18 @@ export default function AdminDashboardPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [productCount, setProductCount] = useState(0);
   const [galleryCount, setGalleryCount] = useState(0);
+  const [storageBackend, setStorageBackend] =
+    useState<StorageBackendKind | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function loadAll() {
     setLoading(true);
     try {
-      const [inqRes, prodRes, galRes] = await Promise.all([
+      const [inqRes, prodRes, galRes, storageRes] = await Promise.all([
         fetch("/api/inquiries"),
         fetch("/api/products?all=true"),
         fetch("/api/gallery"),
+        fetch("/api/storage-status"),
       ]);
       if (inqRes.ok) setInquiries(await inqRes.json());
       if (prodRes.ok) {
@@ -47,6 +52,10 @@ export default function AdminDashboardPage() {
       if (galRes.ok) {
         const gals = await galRes.json();
         setGalleryCount(gals.length);
+      }
+      if (storageRes.ok) {
+        const st = await storageRes.json();
+        setStorageBackend(st.backend);
       }
     } finally {
       setLoading(false);
@@ -89,13 +98,38 @@ export default function AdminDashboardPage() {
           </h1>
           <p className="text-sm text-slate-500 mt-1">{t.dashboard.subtitle}</p>
         </div>
-        <button
-          onClick={loadAll}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          {t.dashboard.refresh}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {storageBackend && (
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                storageBackend === "netlify-blobs" ||
+                storageBackend === "local-disk"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-amber-50 border-amber-200 text-amber-800"
+              }`}
+            >
+              <Database className="h-3.5 w-3.5" />
+              {storageBackend === "netlify-blobs"
+                ? lang === "zh"
+                  ? "Netlify Blobs 云端持久化"
+                  : "Netlify Blobs (Persistent)"
+                : storageBackend === "local-disk"
+                ? lang === "zh"
+                  ? "本地磁盘持久化"
+                  : "Local Disk (Persistent)"
+                : lang === "zh"
+                ? "临时缓存模式"
+                : "Temporary Fallback"}
+            </span>
+          )}
+          <button
+            onClick={loadAll}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            {t.dashboard.refresh}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
