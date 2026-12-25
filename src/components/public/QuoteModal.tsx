@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Send, CheckCircle2, Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getPublicDict } from "@/lib/i18n/dictionaries";
 
 interface QuoteModalProps {
   open: boolean;
@@ -16,20 +18,25 @@ export function QuoteModal({
   productId,
   productName,
 }: QuoteModalProps) {
+  const { lang } = useLanguage();
+  const t = getPublicDict(lang);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [message, setMessage] = useState(
-    productName
-      ? `Hi, we are interested in ${productName}. Please send us your latest quotation, MOQ, and lead time.`
-      : ""
-  );
+  const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (open && productName) {
+      setMessage(t.modal.defaultMessage(productName));
+    }
+  }, [open, productName, lang, t.modal]);
 
   if (!open) return null;
 
@@ -77,10 +84,11 @@ export function QuoteModal({
       <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
         <div className="flex items-center justify-between bg-slate-900 px-6 py-4 text-white">
           <div>
-            <h3 className="text-lg font-semibold">Request a Quote</h3>
+            <h3 className="text-lg font-semibold">{t.modal.title}</h3>
             {productName && (
               <p className="text-xs text-sky-300 mt-0.5">
-                Product: {productName}
+                {t.modal.productPrefix}
+                {productName}
               </p>
             )}
           </div>
@@ -99,18 +107,17 @@ export function QuoteModal({
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <h4 className="text-xl font-bold text-slate-900">
-              Inquiry Received!
+              {t.modal.receivedTitle}
             </h4>
             <p className="mt-2 text-sm text-slate-600">
-              Thank you for contacting us. Our export team will reply to{" "}
-              <span className="font-medium text-slate-900">{email}</span> within
-              12 hours.
+              {t.modal.receivedDescPrefix}{" "}
+              <span className="font-medium text-slate-900">{email}</span>
             </p>
             <button
               onClick={handleResetAndClose}
               className="mt-6 inline-flex items-center justify-center rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition"
             >
-              Back to Website
+              {t.modal.backToSite}
             </button>
           </div>
         ) : (
@@ -124,26 +131,26 @@ export function QuoteModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Your Name *
+                  {t.contact.fullName}
                 </label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. John Smith"
+                  placeholder={t.contact.fullNamePh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Business Email *
+                  {t.contact.workEmail}
                 </label>
                 <input
                   required
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
+                  placeholder={t.contact.workEmailPh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
@@ -152,23 +159,23 @@ export function QuoteModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Company Name
+                  {t.contact.company}
                 </label>
                 <input
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Company / Organization"
+                  placeholder={t.contact.companyPh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Phone / WhatsApp
+                  {t.contact.phoneField}
                 </label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+1 / +49 ..."
+                  placeholder={t.contact.phonePh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
@@ -177,23 +184,23 @@ export function QuoteModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Country / Region
+                  {t.contact.country}
                 </label>
                 <input
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  placeholder="e.g. Germany, USA"
+                  placeholder={t.contact.countryPh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                  Estimated Quantity
+                  {t.contact.quantity}
                 </label>
                 <input
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  placeholder="e.g. 200 pcs"
+                  placeholder={t.contact.quantityPh}
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
@@ -201,14 +208,14 @@ export function QuoteModal({
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
-                Inquiry Details *
+                {t.contact.message}
               </label>
               <textarea
                 required
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about specifications, target price, customization requirements, or delivery port..."
+                placeholder={t.contact.messagePh}
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
@@ -219,7 +226,7 @@ export function QuoteModal({
                 onClick={handleResetAndClose}
                 className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 transition"
               >
-                Cancel
+                {t.modal.cancel}
               </button>
               <button
                 type="submit"
@@ -231,7 +238,7 @@ export function QuoteModal({
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                {submitting ? "Sending..." : "Send Inquiry"}
+                {submitting ? t.modal.sending : t.modal.send}
               </button>
             </div>
           </form>

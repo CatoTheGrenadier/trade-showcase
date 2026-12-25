@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Upload, Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getAdminDict } from "@/lib/i18n/dictionaries";
 
 interface FileUploadButtonProps {
   accept?: string;
@@ -12,10 +14,12 @@ interface FileUploadButtonProps {
 
 export function FileUploadButton({
   accept = "image/*",
-  label = "上传图片",
+  label,
   onUploaded,
   className = "",
 }: FileUploadButtonProps) {
+  const { lang } = useLanguage();
+  const t = getAdminDict(lang);
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -35,11 +39,11 @@ export function FileUploadButton({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "上传失败");
+        throw new Error(data.error || t.upload.failed);
       }
       onUploaded(data.url, data.filename);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "上传出错");
+      setError(err instanceof Error ? err.message : t.upload.failed);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -66,7 +70,7 @@ export function FileUploadButton({
         ) : (
           <Upload className="h-4 w-4 text-blue-600" />
         )}
-        {uploading ? "上传中..." : label}
+        {uploading ? t.upload.uploading : label || t.upload.defaultLabel}
       </button>
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>

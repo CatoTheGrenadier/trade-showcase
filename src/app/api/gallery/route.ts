@@ -21,7 +21,9 @@ export async function POST(req: NextRequest) {
   }
   try {
     const body = await req.json();
-    if (!body?.title || !body?.imageUrl) {
+    const titleEn = String(body?.title || "").trim();
+    const titleZh = String(body?.titleZh || "").trim();
+    if ((!titleEn && !titleZh) || !body?.imageUrl) {
       return NextResponse.json(
         { error: "标题和图片不能为空" },
         { status: 400 }
@@ -32,10 +34,14 @@ export async function POST(req: NextRequest) {
       : "factory";
 
     const item = await store.createGalleryItem({
-      title: String(body.title).trim(),
+      title: titleEn || titleZh,
+      titleZh: titleZh || undefined,
       category,
       imageUrl: String(body.imageUrl).trim(),
-      description: String(body.description || "").trim(),
+      description: String(body.description || body.descriptionZh || "").trim(),
+      descriptionZh: body.descriptionZh
+        ? String(body.descriptionZh).trim()
+        : undefined,
     });
     return NextResponse.json(item, { status: 201 });
   } catch {

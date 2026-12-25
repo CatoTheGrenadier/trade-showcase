@@ -9,9 +9,9 @@ npm install
 npm run dev
 ```
 
-启动后访问：
-- **英文前台展示站**：`http://localhost:3000`
-- **中文管理后台**：`http://localhost:3000/admin`
+启动后访问（前后台均支持 **中文 / English** 一键切换，默认中文）：
+- **前台展示站**：`http://localhost:3000`
+- **管理后台**：`http://localhost:3000/admin`
 - **默认管理员密码**：`admin123`（可在 `.env.local` 中修改 `ADMIN_PASSWORD`）
 
 ## 本地数据与文件存放位置

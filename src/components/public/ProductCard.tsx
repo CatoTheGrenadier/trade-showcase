@@ -1,9 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Product } from "@/types";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getPublicDict } from "@/lib/i18n/dictionaries";
+import { pickList, pickText } from "@/lib/i18n/types";
 
 export function ProductCard({ product }: { product: Product }) {
+  const { lang } = useLanguage();
+  const t = getPublicDict(lang);
+
   const cover = product.images[0] || "/demo/product-cnc.svg";
+  const name = pickText(lang, product.name, product.nameZh);
+  const category = pickText(lang, product.category, product.categoryZh);
+  const summary = pickText(lang, product.summary, product.summaryZh);
+  const highlights = pickList(lang, product.highlights, product.highlightsZh);
 
   return (
     <Link
@@ -13,12 +25,12 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         <img
           src={cover}
-          alt={product.name}
+          alt={name}
           className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
         />
         <div className="absolute top-3 left-3 flex items-center gap-2">
           <span className="rounded-md bg-slate-900/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            {product.category}
+            {category}
           </span>
           {product.modelCode && (
             <span className="rounded-md bg-white/90 px-2 py-1 text-xs font-semibold text-blue-700 shadow-sm">
@@ -30,15 +42,13 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition line-clamp-2">
-          {product.name}
+          {name}
         </h3>
-        <p className="mt-2 text-sm text-slate-600 line-clamp-2">
-          {product.summary}
-        </p>
+        <p className="mt-2 text-sm text-slate-600 line-clamp-2">{summary}</p>
 
-        {product.highlights.length > 0 && (
+        {highlights.length > 0 && (
           <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-3">
-            {product.highlights.slice(0, 2).map((item, idx) => (
+            {highlights.slice(0, 2).map((item, idx) => (
               <li
                 key={idx}
                 className="flex items-start gap-2 text-xs text-slate-600"
@@ -51,7 +61,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
 
         <div className="mt-auto pt-4 flex items-center justify-between text-sm font-semibold text-blue-600">
-          <span>View Specifications</span>
+          <span>{t.products.viewSpecs}</span>
           <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
         </div>
       </div>

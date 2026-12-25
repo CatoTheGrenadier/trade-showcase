@@ -3,9 +3,14 @@
 import { useEffect, useState } from "react";
 import { Save, Loader2, CheckCircle2, X } from "lucide-react";
 import { SiteInfo } from "@/types";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { getAdminDict } from "@/lib/i18n/dictionaries";
 import { FileUploadButton } from "@/components/admin/FileUploadButton";
 
 export default function AdminSettingsPage() {
+  const { lang } = useLanguage();
+  const t = getAdminDict(lang);
+
   const [info, setInfo] = useState<SiteInfo | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -40,21 +45,19 @@ export default function AdminSettingsPage() {
   if (!info) {
     return (
       <div className="p-12 text-center text-sm text-slate-500">
-        正在加载网站配置...
+        {t.settings.loading}
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSave} className="max-w-4xl mx-auto space-y-6">
+    <form onSubmit={handleSave} className="max-w-5xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            公司与联系方式设置
+            {t.settings.title}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            修改公司名称、Logo、首页横幅图、工厂简介以及邮箱/电话/WhatsApp 联系方式。
-          </p>
+          <p className="text-sm text-slate-500 mt-1">{t.settings.subtitle}</p>
         </div>
         <button
           type="submit"
@@ -66,27 +69,37 @@ export default function AdminSettingsPage() {
           ) : (
             <Save className="h-4 w-4" />
           )}
-          {saving ? "保存中..." : "保存全部设置"}
+          {saving ? t.settings.saving : t.settings.saveAll}
         </button>
       </div>
 
       {savedNotice && (
         <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-medium text-emerald-800">
           <CheckCircle2 className="h-4 w-4" />
-          设置已保存！刷新前台展示站即可立即看到最新内容。
+          {t.settings.savedNotice}
         </div>
       )}
 
       {/* Brand & Hero */}
       <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-slate-900">
-          1. 品牌与首页大横幅 (Hero)
-        </h2>
+        <h2 className="text-base font-bold text-slate-900">{t.settings.sec1}</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              公司英文名称
+              {t.settings.companyNameZh}
+            </label>
+            <input
+              value={info.companyNameZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, companyNameZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.companyNameEn}
             </label>
             <input
               value={info.companyName}
@@ -96,9 +109,20 @@ export default function AdminSettingsPage() {
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
             />
           </div>
+
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              副标题 / 资质标语
+              {t.settings.taglineZh}
+            </label>
+            <input
+              value={info.taglineZh || ""}
+              onChange={(e) => setInfo({ ...info, taglineZh: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.taglineEn}
             </label>
             <input
               value={info.tagline}
@@ -106,16 +130,14 @@ export default function AdminSettingsPage() {
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
             />
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              公司 Logo（可选）
+              {t.settings.logo}
             </label>
             <div className="flex items-center gap-3">
               <FileUploadButton
-                label="上传 Logo"
+                label={t.settings.uploadLogo}
                 onUploaded={(url) => setInfo({ ...info, logoUrl: url })}
               />
               {info.logoUrl && (
@@ -139,11 +161,11 @@ export default function AdminSettingsPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              首页首屏背景大图
+              {t.settings.heroImg}
             </label>
             <div className="flex items-center gap-3">
               <FileUploadButton
-                label="上传背景图"
+                label={t.settings.uploadHero}
                 onUploaded={(url) => setInfo({ ...info, heroImageUrl: url })}
               />
               {info.heroImageUrl && (
@@ -155,42 +177,67 @@ export default function AdminSettingsPage() {
               )}
             </div>
           </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            首页大标题 (Hero Title)
-          </label>
-          <input
-            value={info.heroTitle}
-            onChange={(e) => setInfo({ ...info, heroTitle: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
-          />
-        </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.heroTitleZh}
+            </label>
+            <input
+              value={info.heroTitleZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, heroTitleZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.heroTitleEn}
+            </label>
+            <input
+              value={info.heroTitle}
+              onChange={(e) => setInfo({ ...info, heroTitle: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
 
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            首页介绍文案 (Hero Subtitle)
-          </label>
-          <textarea
-            rows={3}
-            value={info.heroSubtitle}
-            onChange={(e) => setInfo({ ...info, heroSubtitle: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
-          />
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.heroSubZh}
+            </label>
+            <textarea
+              rows={3}
+              value={info.heroSubtitleZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, heroSubtitleZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.heroSubEn}
+            </label>
+            <textarea
+              rows={3}
+              value={info.heroSubtitle}
+              onChange={(e) =>
+                setInfo({ ...info, heroSubtitle: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
         </div>
       </section>
 
       {/* Contact Info */}
       <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-slate-900">
-          2. 外贸联系方式（将同步至顶部、页脚、悬浮按钮与电子名片）
-        </h2>
+        <h2 className="text-base font-bold text-slate-900">{t.settings.sec2}</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              联系邮箱 (Email)
+              {t.settings.email}
             </label>
             <input
               value={info.email}
@@ -200,7 +247,7 @@ export default function AdminSettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              联系电话 (Phone)
+              {t.settings.phone}
             </label>
             <input
               value={info.phone}
@@ -208,9 +255,9 @@ export default function AdminSettingsPage() {
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
             />
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              WhatsApp 号码（带国际区号纯数字，如 8613800138000）
+              {t.settings.whatsapp}
             </label>
             <input
               value={info.whatsapp}
@@ -220,7 +267,19 @@ export default function AdminSettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              工作时间
+              {t.settings.workingHoursZh}
+            </label>
+            <input
+              value={info.workingHoursZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, workingHoursZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.workingHoursEn}
             </label>
             <input
               value={info.workingHours}
@@ -230,9 +289,19 @@ export default function AdminSettingsPage() {
               className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              工厂地址 (Factory Address)
+              {t.settings.addressZh}
+            </label>
+            <input
+              value={info.addressZh || ""}
+              onChange={(e) => setInfo({ ...info, addressZh: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.addressEn}
             </label>
             <input
               value={info.address}
@@ -245,44 +314,68 @@ export default function AdminSettingsPage() {
 
       {/* About & Stats */}
       <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-        <h2 className="text-base font-bold text-slate-900">
-          3. 工厂实力介绍与核心数据指标
-        </h2>
+        <h2 className="text-base font-bold text-slate-900">{t.settings.sec3}</h2>
 
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            工厂板块标题
-          </label>
-          <input
-            value={info.aboutTitle}
-            onChange={(e) => setInfo({ ...info, aboutTitle: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            工厂详细介绍
-          </label>
-          <textarea
-            rows={4}
-            value={info.aboutDescription}
-            onChange={(e) =>
-              setInfo({ ...info, aboutDescription: e.target.value })
-            }
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.aboutTitleZh}
+            </label>
+            <input
+              value={info.aboutTitleZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, aboutTitleZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.aboutTitleEn}
+            </label>
+            <input
+              value={info.aboutTitle}
+              onChange={(e) => setInfo({ ...info, aboutTitle: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.aboutDescZh}
+            </label>
+            <textarea
+              rows={4}
+              value={info.aboutDescriptionZh || ""}
+              onChange={(e) =>
+                setInfo({ ...info, aboutDescriptionZh: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {t.settings.aboutDescEn}
+            </label>
+            <textarea
+              rows={4}
+              value={info.aboutDescription}
+              onChange={(e) =>
+                setInfo({ ...info, aboutDescription: e.target.value })
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            />
+          </div>
         </div>
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-2">
-            首页 4 项关键实力数据
+            {t.settings.statsLabel}
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-2.5">
             {info.stats.map((stat, idx) => (
               <div
                 key={idx}
-                className="flex gap-2 rounded-xl bg-slate-50 p-2.5 border border-slate-200"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2 rounded-xl bg-slate-50 p-2.5 border border-slate-200"
               >
                 <input
                   value={stat.value}
@@ -291,8 +384,18 @@ export default function AdminSettingsPage() {
                     next[idx] = { ...next[idx], value: e.target.value };
                     setInfo({ ...info, stats: next });
                   }}
-                  placeholder="数字 (如 18+)"
-                  className="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold"
+                  placeholder={t.settings.statValuePh}
+                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold"
+                />
+                <input
+                  value={stat.labelZh || ""}
+                  onChange={(e) => {
+                    const next = [...info.stats];
+                    next[idx] = { ...next[idx], labelZh: e.target.value };
+                    setInfo({ ...info, stats: next });
+                  }}
+                  placeholder={t.settings.statZhPh}
+                  className="sm:col-span-5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
                 />
                 <input
                   value={stat.label}
@@ -301,8 +404,8 @@ export default function AdminSettingsPage() {
                     next[idx] = { ...next[idx], label: e.target.value };
                     setInfo({ ...info, stats: next });
                   }}
-                  placeholder="英文说明"
-                  className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                  placeholder={t.settings.statEnPh}
+                  className="sm:col-span-5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
                 />
               </div>
             ))}
