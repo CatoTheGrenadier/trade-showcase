@@ -10,39 +10,20 @@ import { LocalDataStore } from "./local-store";
 import { NetlifyBlobsStore } from "./netlify-blobs-store";
 import { IDataStore, StorageBackendKind } from "./types";
 
-function shouldTryNetlifyBlobs(): boolean {
-  const g = globalThis as unknown as { netlifyBlobsContext?: unknown };
-  return Boolean(
-    g.netlifyBlobsContext ||
-      process.env.NETLIFY_BLOBS_CONTEXT ||
-      process.env.NETLIFY === "true" ||
-      (process.env.NETLIFY_SITE_ID && process.env.NETLIFY_AUTH_TOKEN)
-  );
-}
-
-function isMissingBlobsEnvError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const name = (err as { name?: string }).name || "";
-  const message = (err as { message?: string }).message || "";
-  return (
-    name === "MissingBlobsEnvironmentError" ||
-    message.includes("has not been configured to use Netlify Blobs")
-  );
-}
-
 class AdaptiveDataStore implements IDataStore {
   private readonly blobs = new NetlifyBlobsStore();
   private readonly local = new LocalDataStore();
 
   private async run<T>(fn: (s: IDataStore) => Promise<T>): Promise<T> {
-    if (shouldTryNetlifyBlobs()) {
+    if (this.blobs.isAvailable()) {
       try {
         return await fn(this.blobs);
       } catch (err) {
-        if (isMissingBlobsEnvError(err)) {
-          return fn(this.local);
-        }
-        throw err;
+        console.warn(
+          "[storage] Netlify Blobs unavailable, falling back to local store:",
+          err instanceof Error ? err.message : err
+        );
+        return fn(this.local);
       }
     }
     return fn(this.local);

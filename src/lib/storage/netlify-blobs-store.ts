@@ -1,6 +1,5 @@
 import crypto from "crypto";
 import path from "path";
-import { getStore } from "@netlify/blobs";
 import {
   DatabaseSchema,
   GalleryItem,
@@ -15,24 +14,145 @@ import { IDataStore, StorageBackendKind } from "./types";
 const DATA_STORE_NAME = "trade-showcase-data";
 const UPLOADS_STORE_NAME = "trade-showcase-uploads";
 const DATA_KEY = "data.json";
+const SIGNED_URL_ACCEPT = "application/json;type=signed-url";
 
-function openBlobStore(name: string) {
-  const siteID = process.env.NETLIFY_SITE_ID;
-  const token = process.env.NETLIFY_AUTH_TOKEN;
+interface BlobsRuntimeContext {
+  siteID?: string;
+  token?: string;
+  edgeURL?: string;
+  uncachedEdgeURL?: string;
+  apiURL?: string;
+  region?: string;
+}
 
-  if (siteID && token) {
-    return getStore({
-      name,
-      siteID,
-      token,
-      consistency: "strong",
-    });
+function readBlobsContext(): BlobsRuntimeContext | null {
+  const g = globalThis as unknown as { netlifyBlobsContext?: unknown };
+  const raw = g.netlifyBlobsContext || process.env.NETLIFY_BLOBS_CONTEXT;
+
+  let ctx: BlobsRuntimeContext = {};
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const decoded = Buffer.from(raw, "base64").toString("utf8");
+      ctx = JSON.parse(decoded) as BlobsRuntimeContext;
+    } catch {
+      ctx = {};
+    }
   }
 
-  return getStore({
-    name,
-    consistency: "strong",
+  const siteID = ctx.siteID || process.env.NETLIFY_SITE_ID;
+  const token = ctx.token || process.env.NETLIFY_AUTH_TOKEN;
+
+  if (!siteID || !token) {
+    return null;
+  }
+
+  return {
+    siteID,
+    token,
+    edgeURL: ctx.edgeURL,
+    uncachedEdgeURL: ctx.uncachedEdgeURL,
+    apiURL: ctx.apiURL,
+    region: ctx.region,
+  };
+}
+
+async function resolveBlobRequest(
+  ctx: BlobsRuntimeContext,
+  storeName: string,
+  key: string,
+  method: "GET" | "PUT"
+): Promise<{ url: string; headers: Record<string, string> }> {
+  let urlPath = `/${ctx.siteID}/site:${storeName}/${encodeURIComponent(key)}`;
+  if (ctx.region) {
+    urlPath = `/region:${ctx.region}${urlPath}`;
+  }
+
+  // Edge access (automatically injected inside Netlify runtime)
+  const edgeBase = ctx.uncachedEdgeURL || ctx.edgeURL;
+  if (edgeBase) {
+    const url = new URL(urlPath, edgeBase).toString();
+    const headers: Record<string, string> = {
+      authorization: `Bearer ${ctx.token}`,
+    };
+    if (method === "PUT") {
+      headers["cache-control"] = "max-age=0, stale-while-revalidate=60";
+    }
+    return { url, headers };
+  }
+
+  // Fallback to Netlify Blobs REST signed-URL API (when using manual siteID + token)
+  const apiUrl = new URL(
+    `/api/v1/blobs${urlPath}`,
+    ctx.apiURL || "https://api.netlify.com"
+  );
+  if (ctx.region) {
+    apiUrl.searchParams.set("region", ctx.region);
+  }
+
+  const signedRes = await fetch(apiUrl.toString(), {
+    method,
+    headers: {
+      authorization: `Bearer ${ctx.token}`,
+      accept: SIGNED_URL_ACCEPT,
+    },
+    cache: "no-store",
   });
+
+  if (!signedRes.ok) {
+    throw new Error(`Netlify Blobs signed URL error: ${signedRes.status}`);
+  }
+
+  const signedJson = (await signedRes.json()) as { url?: string };
+  if (!signedJson.url) {
+    throw new Error("Netlify Blobs signed URL missing");
+  }
+
+  return {
+    url: signedJson.url,
+    headers:
+      method === "PUT"
+        ? { "cache-control": "max-age=0, stale-while-revalidate=60" }
+        : {},
+  };
+}
+
+async function blobGet(
+  ctx: BlobsRuntimeContext,
+  storeName: string,
+  key: string
+): Promise<Response | null> {
+  const { url, headers } = await resolveBlobRequest(ctx, storeName, key, "GET");
+  const res = await fetch(url, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Netlify Blobs GET ${storeName}/${key} failed: ${res.status}`);
+  }
+  return res;
+}
+
+async function blobPut(
+  ctx: BlobsRuntimeContext,
+  storeName: string,
+  key: string,
+  body: string | ArrayBuffer,
+  contentType: string
+): Promise<void> {
+  const { url, headers } = await resolveBlobRequest(ctx, storeName, key, "PUT");
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      ...headers,
+      "content-type": contentType,
+    },
+    body,
+  });
+  if (!res.ok) {
+    throw new Error(`Netlify Blobs PUT ${storeName}/${key} failed: ${res.status}`);
+  }
 }
 
 function generateId(prefix: string): string {
@@ -40,38 +160,47 @@ function generateId(prefix: string): string {
 }
 
 export class NetlifyBlobsStore implements IDataStore {
-  private getDataBlobStore() {
-    return openBlobStore(DATA_STORE_NAME);
+  isAvailable(): boolean {
+    return readBlobsContext() !== null;
   }
 
-  private getUploadsBlobStore() {
-    return openBlobStore(UPLOADS_STORE_NAME);
+  private requireContext(): BlobsRuntimeContext {
+    const ctx = readBlobsContext();
+    if (!ctx) {
+      throw new Error("Netlify Blobs runtime context not configured");
+    }
+    return ctx;
   }
 
   async getStorageBackend(): Promise<StorageBackendKind> {
-    // Verify blobs store is actually callable in current runtime
-    this.getDataBlobStore();
+    this.requireContext();
     return "netlify-blobs";
   }
 
   private async readDb(): Promise<DatabaseSchema> {
-    const blobStore = this.getDataBlobStore();
-    const existing = (await blobStore.get(DATA_KEY, {
-      type: "json",
-    })) as DatabaseSchema | null;
-
-    if (existing && existing.siteInfo && Array.isArray(existing.products)) {
-      return existing;
+    const ctx = this.requireContext();
+    const res = await blobGet(ctx, DATA_STORE_NAME, DATA_KEY);
+    if (res) {
+      const parsed = (await res.json()) as DatabaseSchema;
+      if (parsed && parsed.siteInfo && Array.isArray(parsed.products)) {
+        return parsed;
+      }
     }
 
     const seed = createSeedData();
-    await blobStore.setJSON(DATA_KEY, seed);
+    await this.writeDb(seed);
     return seed;
   }
 
   private async writeDb(db: DatabaseSchema): Promise<void> {
-    const blobStore = this.getDataBlobStore();
-    await blobStore.setJSON(DATA_KEY, db);
+    const ctx = this.requireContext();
+    await blobPut(
+      ctx,
+      DATA_STORE_NAME,
+      DATA_KEY,
+      JSON.stringify(db),
+      "application/json; charset=utf-8"
+    );
   }
 
   async getDatabase(): Promise<DatabaseSchema> {
@@ -231,7 +360,7 @@ export class NetlifyBlobsStore implements IDataStore {
     originalName: string,
     buffer: Buffer
   ): Promise<{ filename: string; url: string }> {
-    const uploadsStore = this.getUploadsBlobStore();
+    const ctx = this.requireContext();
     const ext =
       path.extname(originalName).toLowerCase().replace(/[^a-z0-9.]/g, "") ||
       ".bin";
@@ -248,7 +377,14 @@ export class NetlifyBlobsStore implements IDataStore {
       buffer.byteOffset + buffer.byteLength
     ) as ArrayBuffer;
 
-    await uploadsStore.set(filename, arrayBuffer);
+    await blobPut(
+      ctx,
+      UPLOADS_STORE_NAME,
+      filename,
+      arrayBuffer,
+      "application/octet-stream"
+    );
+
     return {
       filename,
       url: `/api/uploads/${filename}`,
@@ -259,9 +395,10 @@ export class NetlifyBlobsStore implements IDataStore {
     const cleanName = path.basename(filename);
     if (!cleanName || cleanName !== filename) return null;
 
-    const uploadsStore = this.getUploadsBlobStore();
-    const data = await uploadsStore.get(cleanName, { type: "arrayBuffer" });
-    if (!data) return null;
-    return Buffer.from(data);
+    const ctx = this.requireContext();
+    const res = await blobGet(ctx, UPLOADS_STORE_NAME, cleanName);
+    if (!res) return null;
+    const ab = await res.arrayBuffer();
+    return Buffer.from(ab);
   }
 }
