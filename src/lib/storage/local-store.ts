@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import {
@@ -12,9 +13,19 @@ import {
 import { createSeedData } from "@/lib/seed";
 import { IDataStore } from "./types";
 
-const STORAGE_DIR = path.join(process.cwd(), "storage");
-const DATA_FILE = path.join(STORAGE_DIR, "data.json");
-const UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY === "true" ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.VERCEL === "1"
+);
+
+const PROJECT_STORAGE_DIR = path.join(process.cwd(), "storage");
+const TMP_STORAGE_DIR = path.join(os.tmpdir(), "trade-showcase-storage");
+
+let resolvedStorageDir: string | null = null;
+let useMemoryOnly = false;
+let memoryDb: DatabaseSchema | null = null;
+const memoryUploads = new Map<string, Buffer>();
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -27,27 +38,105 @@ function serializeWrite<T>(fn: () => Promise<T>): Promise<T> {
   return result;
 }
 
-async function ensureStorageReady(): Promise<void> {
-  await fs.mkdir(UPLOADS_DIR, { recursive: true });
+async function tryPrepareDir(dir: string): Promise<boolean> {
   try {
-    await fs.access(DATA_FILE);
+    const uploadsDir = path.join(dir, "uploads");
+    const dataFile = path.join(dir, "data.json");
+    await fs.mkdir(uploadsDir, { recursive: true });
+    try {
+      await fs.access(dataFile);
+    } catch {
+      const seed = createSeedData();
+      await fs.writeFile(dataFile, JSON.stringify(seed, null, 2), "utf8");
+    }
+    return true;
   } catch {
-    const seed = createSeedData();
-    await fs.writeFile(DATA_FILE, JSON.stringify(seed, null, 2), "utf8");
+    return false;
   }
 }
 
+async function ensureStorageReady(): Promise<{
+  mode: "disk" | "memory";
+  dataFile?: string;
+  uploadsDir?: string;
+}> {
+  if (useMemoryOnly) {
+    if (!memoryDb) memoryDb = createSeedData();
+    return { mode: "memory" };
+  }
+
+  if (resolvedStorageDir) {
+    return {
+      mode: "disk",
+      dataFile: path.join(resolvedStorageDir, "data.json"),
+      uploadsDir: path.join(resolvedStorageDir, "uploads"),
+    };
+  }
+
+  // In serverless runtimes (Netlify / AWS Lambda / Vercel), process.cwd() is read-only.
+  const candidates = IS_SERVERLESS
+    ? [TMP_STORAGE_DIR]
+    : [PROJECT_STORAGE_DIR, TMP_STORAGE_DIR];
+
+  for (const dir of candidates) {
+    if (await tryPrepareDir(dir)) {
+      resolvedStorageDir = dir;
+      return {
+        mode: "disk",
+        dataFile: path.join(dir, "data.json"),
+        uploadsDir: path.join(dir, "uploads"),
+      };
+    }
+  }
+
+  useMemoryOnly = true;
+  memoryDb = createSeedData();
+  return { mode: "memory" };
+}
+
 async function readDb(): Promise<DatabaseSchema> {
-  await ensureStorageReady();
-  const raw = await fs.readFile(DATA_FILE, "utf8");
-  return JSON.parse(raw) as DatabaseSchema;
+  const ctx = await ensureStorageReady();
+  if (ctx.mode === "memory" || !ctx.dataFile) {
+    if (!memoryDb) memoryDb = createSeedData();
+    return memoryDb;
+  }
+
+  try {
+    const raw = await fs.readFile(ctx.dataFile, "utf8");
+    return JSON.parse(raw) as DatabaseSchema;
+  } catch {
+    const seed = createSeedData();
+    try {
+      await fs.writeFile(ctx.dataFile, JSON.stringify(seed, null, 2), "utf8");
+    } catch {
+      useMemoryOnly = true;
+      memoryDb = seed;
+    }
+    return seed;
+  }
 }
 
 async function writeDb(db: DatabaseSchema): Promise<void> {
-  await ensureStorageReady();
-  const tmpFile = `${DATA_FILE}.${Date.now()}.tmp`;
-  await fs.writeFile(tmpFile, JSON.stringify(db, null, 2), "utf8");
-  await fs.rename(tmpFile, DATA_FILE);
+  const ctx = await ensureStorageReady();
+  if (ctx.mode === "memory" || !ctx.dataFile) {
+    memoryDb = db;
+    return;
+  }
+
+  const serialized = JSON.stringify(db, null, 2);
+  try {
+    const tmpFile = `${ctx.dataFile}.${Date.now()}.tmp`;
+    await fs.writeFile(tmpFile, serialized, "utf8");
+    try {
+      await fs.rename(tmpFile, ctx.dataFile);
+    } catch {
+      await fs.writeFile(ctx.dataFile, serialized, "utf8");
+      await fs.unlink(tmpFile).catch(() => undefined);
+    }
+  } catch {
+    useMemoryOnly = true;
+    memoryDb = db;
+  }
 }
 
 function generateId(prefix: string): string {
@@ -75,10 +164,7 @@ export class LocalDataStore implements IDataStore {
 
   async getProducts(onlyPublished = false): Promise<Product[]> {
     const db = await readDb();
-    const list = onlyPublished
-      ? db.products.filter((p) => p.published)
-      : db.products;
-    return list;
+    return onlyPublished ? db.products.filter((p) => p.published) : db.products;
   }
 
   async getProductById(id: string): Promise<Product | null> {
@@ -235,16 +321,28 @@ export class LocalDataStore implements IDataStore {
     originalName: string,
     buffer: Buffer
   ): Promise<{ filename: string; url: string }> {
-    await ensureStorageReady();
-    const ext = path.extname(originalName).toLowerCase().replace(/[^a-z0-9.]/g, "") || ".bin";
-    const safeBase = path
-      .basename(originalName, path.extname(originalName))
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "-")
-      .slice(0, 32) || "file";
+    const ctx = await ensureStorageReady();
+    const ext =
+      path.extname(originalName).toLowerCase().replace(/[^a-z0-9.]/g, "") ||
+      ".bin";
+    const safeBase =
+      path
+        .basename(originalName, path.extname(originalName))
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-")
+        .slice(0, 32) || "file";
     const filename = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}-${safeBase}${ext}`;
-    const fullPath = path.join(UPLOADS_DIR, filename);
-    await fs.writeFile(fullPath, buffer);
+
+    if (ctx.mode === "memory" || !ctx.uploadsDir) {
+      memoryUploads.set(filename, buffer);
+    } else {
+      try {
+        await fs.writeFile(path.join(ctx.uploadsDir, filename), buffer);
+      } catch {
+        memoryUploads.set(filename, buffer);
+      }
+    }
+
     return {
       filename,
       url: `/api/uploads/${filename}`,
@@ -254,9 +352,15 @@ export class LocalDataStore implements IDataStore {
   async readUploadedFile(filename: string): Promise<Buffer | null> {
     const cleanName = path.basename(filename);
     if (!cleanName || cleanName !== filename) return null;
-    const fullPath = path.join(UPLOADS_DIR, cleanName);
+
+    if (memoryUploads.has(cleanName)) {
+      return memoryUploads.get(cleanName) || null;
+    }
+
+    const ctx = await ensureStorageReady();
+    if (!ctx.uploadsDir) return null;
     try {
-      return await fs.readFile(fullPath);
+      return await fs.readFile(path.join(ctx.uploadsDir, cleanName));
     } catch {
       return null;
     }
