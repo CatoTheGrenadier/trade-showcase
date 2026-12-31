@@ -25,6 +25,9 @@ const TMP_STORAGE_DIR = path.join(os.tmpdir(), "trade-showcase-storage");
 let resolvedStorageDir: string | null = null;
 let useMemoryOnly = false;
 let memoryDb: DatabaseSchema | null = null;
+let cachedDiskDb: { data: DatabaseSchema; mtimeMs: number; file: string } | null =
+  null;
+let inflightLocalRead: Promise<DatabaseSchema> | null = null;
 const memoryUploads = new Map<string, Buffer>();
 
 let writeQueue: Promise<void> = Promise.resolve();
@@ -95,25 +98,56 @@ async function ensureStorageReady(): Promise<{
 }
 
 async function readDb(): Promise<DatabaseSchema> {
-  const ctx = await ensureStorageReady();
-  if (ctx.mode === "memory" || !ctx.dataFile) {
-    if (!memoryDb) memoryDb = createSeedData();
-    return memoryDb;
-  }
+  if (inflightLocalRead) return inflightLocalRead;
 
-  try {
-    const raw = await fs.readFile(ctx.dataFile, "utf8");
-    return JSON.parse(raw) as DatabaseSchema;
-  } catch {
-    const seed = createSeedData();
+  const promise = (async () => {
     try {
-      await fs.writeFile(ctx.dataFile, JSON.stringify(seed, null, 2), "utf8");
-    } catch {
-      useMemoryOnly = true;
-      memoryDb = seed;
+      const ctx = await ensureStorageReady();
+      if (ctx.mode === "memory" || !ctx.dataFile) {
+        if (!memoryDb) memoryDb = createSeedData();
+        return memoryDb;
+      }
+
+      try {
+        const stat = await fs.stat(ctx.dataFile);
+        if (
+          cachedDiskDb &&
+          cachedDiskDb.file === ctx.dataFile &&
+          cachedDiskDb.mtimeMs === stat.mtimeMs
+        ) {
+          return cachedDiskDb.data;
+        }
+        const raw = await fs.readFile(ctx.dataFile, "utf8");
+        const parsed = JSON.parse(raw) as DatabaseSchema;
+        cachedDiskDb = {
+          data: parsed,
+          mtimeMs: stat.mtimeMs,
+          file: ctx.dataFile,
+        };
+        return parsed;
+      } catch {
+        const seed = createSeedData();
+        try {
+          await fs.writeFile(ctx.dataFile, JSON.stringify(seed, null, 2), "utf8");
+          const stat = await fs.stat(ctx.dataFile);
+          cachedDiskDb = {
+            data: seed,
+            mtimeMs: stat.mtimeMs,
+            file: ctx.dataFile,
+          };
+        } catch {
+          useMemoryOnly = true;
+          memoryDb = seed;
+        }
+        return seed;
+      }
+    } finally {
+      inflightLocalRead = null;
     }
-    return seed;
-  }
+  })();
+
+  inflightLocalRead = promise;
+  return promise;
 }
 
 async function writeDb(db: DatabaseSchema): Promise<void> {
@@ -133,6 +167,8 @@ async function writeDb(db: DatabaseSchema): Promise<void> {
       await fs.writeFile(ctx.dataFile, serialized, "utf8");
       await fs.unlink(tmpFile).catch(() => undefined);
     }
+    const stat = await fs.stat(ctx.dataFile);
+    cachedDiskDb = { data: db, mtimeMs: stat.mtimeMs, file: ctx.dataFile };
   } catch {
     useMemoryOnly = true;
     memoryDb = db;

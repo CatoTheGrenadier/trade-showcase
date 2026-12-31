@@ -15,6 +15,12 @@ const DATA_STORE_NAME = "trade-showcase-data";
 const UPLOADS_STORE_NAME = "trade-showcase-uploads";
 const DATA_KEY = "data.json";
 const SIGNED_URL_ACCEPT = "application/json;type=signed-url";
+const DB_CACHE_TTL_MS = 60_000;
+
+interface CachedDb {
+  data: DatabaseSchema;
+  expiresAt: number;
+}
 
 interface BlobsRuntimeContext {
   siteID?: string;
@@ -160,6 +166,9 @@ function generateId(prefix: string): string {
 }
 
 export class NetlifyBlobsStore implements IDataStore {
+  private cachedDb: CachedDb | null = null;
+  private inflightRead: Promise<DatabaseSchema> | null = null;
+
   isAvailable(): boolean {
     return readBlobsContext() !== null;
   }
@@ -177,19 +186,40 @@ export class NetlifyBlobsStore implements IDataStore {
     return "netlify-blobs";
   }
 
-  private async readDb(): Promise<DatabaseSchema> {
-    const ctx = this.requireContext();
-    const res = await blobGet(ctx, DATA_STORE_NAME, DATA_KEY);
-    if (res) {
-      const parsed = (await res.json()) as DatabaseSchema;
-      if (parsed && parsed.siteInfo && Array.isArray(parsed.products)) {
-        return parsed;
-      }
+  private async readDb(forceFresh = false): Promise<DatabaseSchema> {
+    if (!forceFresh && this.cachedDb && Date.now() < this.cachedDb.expiresAt) {
+      return this.cachedDb.data;
     }
 
-    const seed = createSeedData();
-    await this.writeDb(seed);
-    return seed;
+    if (!forceFresh && this.inflightRead) {
+      return this.inflightRead;
+    }
+
+    const promise = (async () => {
+      try {
+        const ctx = this.requireContext();
+        const res = await blobGet(ctx, DATA_STORE_NAME, DATA_KEY);
+        if (res) {
+          const parsed = (await res.json()) as DatabaseSchema;
+          if (parsed && parsed.siteInfo && Array.isArray(parsed.products)) {
+            this.cachedDb = {
+              data: parsed,
+              expiresAt: Date.now() + DB_CACHE_TTL_MS,
+            };
+            return parsed;
+          }
+        }
+
+        const seed = createSeedData();
+        await this.writeDb(seed);
+        return seed;
+      } finally {
+        this.inflightRead = null;
+      }
+    })();
+
+    this.inflightRead = promise;
+    return promise;
   }
 
   private async writeDb(db: DatabaseSchema): Promise<void> {
@@ -201,6 +231,10 @@ export class NetlifyBlobsStore implements IDataStore {
       JSON.stringify(db),
       "application/json; charset=utf-8"
     );
+    this.cachedDb = {
+      data: db,
+      expiresAt: Date.now() + DB_CACHE_TTL_MS,
+    };
   }
 
   async getDatabase(): Promise<DatabaseSchema> {
@@ -213,7 +247,7 @@ export class NetlifyBlobsStore implements IDataStore {
   }
 
   async updateSiteInfo(patch: Partial<SiteInfo>): Promise<SiteInfo> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     db.siteInfo = { ...db.siteInfo, ...patch };
     await this.writeDb(db);
     return db.siteInfo;
@@ -232,7 +266,7 @@ export class NetlifyBlobsStore implements IDataStore {
   async createProduct(
     input: Omit<Product, "id" | "createdAt" | "updatedAt">
   ): Promise<Product> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const now = new Date().toISOString();
     const product: Product = {
       ...input,
@@ -249,7 +283,7 @@ export class NetlifyBlobsStore implements IDataStore {
     id: string,
     patch: Partial<Omit<Product, "id" | "createdAt">>
   ): Promise<Product | null> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const idx = db.products.findIndex((p) => p.id === id);
     if (idx === -1) return null;
     db.products[idx] = {
@@ -263,7 +297,7 @@ export class NetlifyBlobsStore implements IDataStore {
   }
 
   async deleteProduct(id: string): Promise<boolean> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const before = db.products.length;
     db.products = db.products.filter((p) => p.id !== id);
     if (db.products.length === before) return false;
@@ -279,7 +313,7 @@ export class NetlifyBlobsStore implements IDataStore {
   async createGalleryItem(
     input: Omit<GalleryItem, "id" | "createdAt">
   ): Promise<GalleryItem> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const item: GalleryItem = {
       ...input,
       id: generateId("gal"),
@@ -294,7 +328,7 @@ export class NetlifyBlobsStore implements IDataStore {
     id: string,
     patch: Partial<Omit<GalleryItem, "id" | "createdAt">>
   ): Promise<GalleryItem | null> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const idx = db.gallery.findIndex((g) => g.id === id);
     if (idx === -1) return null;
     db.gallery[idx] = {
@@ -307,7 +341,7 @@ export class NetlifyBlobsStore implements IDataStore {
   }
 
   async deleteGalleryItem(id: string): Promise<boolean> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const before = db.gallery.length;
     db.gallery = db.gallery.filter((g) => g.id !== id);
     if (db.gallery.length === before) return false;
@@ -323,7 +357,7 @@ export class NetlifyBlobsStore implements IDataStore {
   async createInquiry(
     input: Omit<Inquiry, "id" | "status" | "createdAt">
   ): Promise<Inquiry> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const inquiry: Inquiry = {
       ...input,
       id: generateId("inq"),
@@ -339,7 +373,7 @@ export class NetlifyBlobsStore implements IDataStore {
     id: string,
     status: InquiryStatus
   ): Promise<Inquiry | null> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const idx = db.inquiries.findIndex((i) => i.id === id);
     if (idx === -1) return null;
     db.inquiries[idx].status = status;
@@ -348,7 +382,7 @@ export class NetlifyBlobsStore implements IDataStore {
   }
 
   async deleteInquiry(id: string): Promise<boolean> {
-    const db = await this.readDb();
+    const db = await this.readDb(true);
     const before = db.inquiries.length;
     db.inquiries = db.inquiries.filter((i) => i.id !== id);
     if (db.inquiries.length === before) return false;
